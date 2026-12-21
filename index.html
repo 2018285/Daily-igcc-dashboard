@@ -260,6 +260,7 @@
 .srch-drop .sd-none{padding:7px 12px;font-size:12px;color:#64748b;font-style:italic;}
 .view-tab-btn{background:#1a2332;color:#94a3b8;border:1px solid var(--border);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
 .view-tab-btn.active{background:#1e3048;border-color:#4ade80;color:#4ade80;}
+.date-range button.clear.dq-active{background:linear-gradient(135deg,#4ade80,#2dd4bf);color:#0f1419;border-color:transparent;}
 .img-tile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
 .img-tile{background:#131f2e;border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color .15s;}
 .img-tile:hover{border-color:#60a5fa;}
@@ -280,7 +281,7 @@
       <span class="badge">135 cities</span>
       <span class="badge">PAN/City: Cat.inc · Items: Item incidences</span>
       <span class="badge warn">Official methodology (orders-based)</span>
-      <span class="badge" title="When this dashboard HTML was last rebuilt from the source CSVs">🔄 Updated: 21 Dec 2026 12:28 IST</span>
+      <span class="badge" title="When this dashboard HTML was last rebuilt from the source CSVs">🔄 Updated: 21 Dec 2026 13:00 IST</span>
       <a id="popout" class="badge live" href="#" onclick="popOut();return false;" style="display:none;cursor:pointer;text-decoration:none;">↗ Open in new tab</a>
     </div>
   </div>
@@ -300,10 +301,10 @@
       <span style="color:var(--text-dim);font-size:11px;">→</span>
       <input type="date" id="d-to" onchange="applyRange()" title="To (leave blank for a single day)" />
       <button onclick="applyRange()" title="Apply date / range">Apply</button>
-      <button class="clear" onclick="presetLast7()" title="Last 7 available days">Last 7d</button>
-      <button class="clear" onclick="presetThisWeek()" title="Latest ISO week">This wk</button>
-      <button class="clear" onclick="presetThisMonth()" title="Current calendar month">This mo</button>
-      <button class="clear" onclick="clearRange()" title="All days">All</button>
+      <button class="clear" id="dq-last7" onclick="presetLast7()" title="Last 7 available days">Last 7d</button>
+      <button class="clear" id="dq-thiswk" onclick="presetThisWeek()" title="Latest ISO week">This wk</button>
+      <button class="clear" id="dq-thismo" onclick="presetThisMonth()" title="Current calendar month">This mo</button>
+      <button class="clear" id="dq-all" onclick="clearRange()" title="All days">All</button>
     </div>
     <div class="selector tier" id="sel-tier"></div>
     <div class="selector region" id="sel-region"></div>
@@ -1035,6 +1036,15 @@ function syncToolbar(){
   document.querySelectorAll('#sel-region button').forEach(function(b){b.classList.toggle('active',b.dataset.r===curRegion);});
   document.querySelectorAll('#sel-serving button').forEach(function(b){b.classList.toggle('active',b.dataset.serving===curServing);});
   var sw=document.getElementById('sel-serving-wh'); if(sw)sw.value=(curServing!=='ALL'&&curServing!=='DSD')?curServing:'';
+  var lo=CAT.dates[0], hi=CAT.dates[CAT.dates.length-1], hiWk=CAT.week[hi], hiMo=hi.substring(0,7);
+  var l7=CAT.dates[Math.max(0,CAT.dates.length-7)];
+  var activeDq='all';
+  if(dateRange){var f=dateRange.from,t=dateRange.to;
+    if(f===l7&&t===hi)activeDq='last7';
+    else if(f===CAT.dates.find(function(d){return CAT.week[d]===hiWk;})&&t===hi)activeDq='thiswk';
+    else if(f===CAT.dates.find(function(d){return d.substring(0,7)===hiMo;})&&t===hi)activeDq='thismo';
+  } else if(curDate!=='ALL') activeDq=null;
+  ['dq-last7','dq-thiswk','dq-thismo','dq-all'].forEach(function(id){var b=document.getElementById(id);if(b)b.classList.toggle('dq-active',b.id==='dq-'+activeDq);});
   var ptn=document.getElementById('pods-topn'); if(ptn)ptn.value=String(podTopN);
   var itn=document.getElementById('items-topn'); if(itn)itn.value=String(itemTopN);
   var iitn=document.getElementById('impact-items-topn'); if(iitn)iitn.value=String(impactItemsTopN);

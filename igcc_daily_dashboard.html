@@ -280,7 +280,7 @@
       <span class="badge">135 cities</span>
       <span class="badge">PAN/City: Cat.inc · Items: Item incidences</span>
       <span class="badge warn">Official methodology (orders-based)</span>
-      <span class="badge" title="When this dashboard HTML was last rebuilt from the source CSVs">🔄 Updated: 21 Dec 2026 11:32 IST</span>
+      <span class="badge" title="When this dashboard HTML was last rebuilt from the source CSVs">🔄 Updated: 21 Dec 2026 11:56 IST</span>
       <a id="popout" class="badge live" href="#" onclick="popOut();return false;" style="display:none;cursor:pointer;text-decoration:none;">↗ Open in new tab</a>
     </div>
   </div>
@@ -302,6 +302,7 @@
       <button onclick="applyRange()" title="Apply date / range">Apply</button>
       <button class="clear" onclick="presetLast7()" title="Last 7 available days">Last 7d</button>
       <button class="clear" onclick="presetThisWeek()" title="Latest ISO week">This wk</button>
+      <button class="clear" onclick="presetThisMonth()" title="Current calendar month">This mo</button>
       <button class="clear" onclick="clearRange()" title="All days">All</button>
     </div>
     <div class="selector tier" id="sel-tier"></div>
@@ -1055,6 +1056,7 @@ function clearRange(){dateRange=null;curDate='ALL';userPickedDay=false;itemSortL
 function setDate(d){dateRange=null;curDate=d;userPickedDay=true;itemSortLocked=false;render();}
 function presetLast7(){var n=CAT.dates.length;dateRange={from:CAT.dates[Math.max(0,n-7)],to:CAT.dates[n-1]};curDate='RANGE';userPickedDay=false;itemSortLocked=false;render();}
 function presetThisWeek(){var last=CAT.dates[CAT.dates.length-1],w=CAT.week[last];var ds=CAT.dates.filter(function(d){return CAT.week[d]===w;});if(!ds.length){clearRange();return;}if(ds.length===1){dateRange=null;curDate=ds[0];userPickedDay=true;}else{dateRange={from:ds[0],to:ds[ds.length-1]};curDate='RANGE';userPickedDay=false;}itemSortLocked=false;render();}
+function presetThisMonth(){var last=CAT.dates[CAT.dates.length-1],m=last.substring(0,7);var ds=CAT.dates.filter(function(d){return d.substring(0,7)===m;});if(!ds.length){clearRange();return;}if(ds.length===1){dateRange=null;curDate=ds[0];userPickedDay=true;}else{dateRange={from:ds[0],to:ds[ds.length-1]};curDate='RANGE';userPickedDay=false;}itemSortLocked=false;render();}
 function setTier(t){curTier=t;if(curCity!=='PAN'&&!inScope(curCity)){curCity='PAN';curStores=[];}render();}
 function setRegion(r){curRegion=r;if(curCity!=='PAN'&&!inScope(curCity)){curCity='PAN';curStores=[];}render();}
 function setServing(v){if(v===''||v==null)return;curServing=v;if(curCity!=='PAN'&&!inScope(curCity)){curCity='PAN';curStores=[];}render();}
